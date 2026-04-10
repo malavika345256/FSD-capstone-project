@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel</title>
+
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Inter", "Segoe UI", Arial, sans-serif;
+      font-size: 16px;
+      background: #f4f8ff;
+      color: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #f6efff 0%, #f0f5ff 45%, #e8f6ff 100%);
+      color: #0f172a;
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, #d60000 0%, #ff2d2d 100%);
+      color: white;
+      padding: 18px 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .navbar h3 {
+      margin: 0;
+      font-size: 1.3rem;
+      letter-spacing: 0.03em;
+    }
+
+    .logout-btn {
+      background: white;
+      color: #d60000;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      padding: 10px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(214, 0, 0, 0.18);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    h3 {
+      margin: 0 0 18px;
+      text-align: center;
+      color: #111827;
+      font-size: 1.4rem;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr;
+      gap: 16px;
+      margin: 16px 0 24px;
+      align-items: center;
+    }
+
+    .filter-bar input,
+    .filter-bar select {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      font-size: 0.95rem;
+      color: #111827;
+    }
+
+    .filter-bar input:focus,
+    .filter-bar select:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.12);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      box-shadow: 0 15px 40px rgba(15, 23, 42, 0.08);
+      border-radius: 18px;
+      background: white;
+      padding: 16px;
+      margin-bottom: 32px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    th,
+    td {
+      padding: 14px 12px;
+      text-align: center;
+      border-bottom: 1px solid #e5e7eb;
+      color: #374151;
+    }
+
+    th {
+      background: #111827;
+      color: white;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    tbody tr {
+      transition: background-color 0.2s ease;
+    }
+
+    tbody tr:nth-child(odd) {
+      background: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background: #eff6ff;
+    }
+
+    img {
+      width: 72px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 14px;
+      cursor: pointer;
+      border: 1px solid #e5e7eb;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 90;
+    }
+
+    .modal img {
+      max-width: 90vw;
+      max-height: 85vh;
+      border-radius: 18px;
+      box-shadow: 0 30px 80px rgba(15, 23, 42, 0.28);
+    }
+
+    .action-btn {
+      padding: 10px 16px;
+      margin: 4px;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+
+    .action-approve {
+      background: #16a34a;
+      color: white;
+    }
+
+    .action-reject {
+      background: #dc2626;
+      color: white;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: white;
+      background: #6b7280;
+      min-width: 100px;
+    }
+
+    .status-chip[data-status="pending"] {
+      background: #f59e0b;
+    }
+
+    .status-chip[data-status="approved"],
+    .status-chip[data-status="match found"] {
+      background: #16a34a;
+    }
+
+    .status-chip[data-status="rejected"] {
+      background: #ef4444;
+    }
+
+    .status-chip[data-status="submitted"] {
+      background: #6b7280;
+    }
+
+    .status-chip[data-status="ongoing"] {
+      background: #0ea5e9;
+    }
+
+    @media (max-width: 980px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+      .table-wrapper {
+        padding: 12px;
+      }
+      th,
+      td {
+        padding: 12px 10px;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .navbar h3 {
+        margin-bottom: 10px;
+      }
+      .logout-btn {
+        width: 100%;
+      }
+      table {
+        min-width: 720px;
+      }
+    }
+  </style>
+
+</head>
+
+<body>
+
+<!-- Admin Auth Check -->
+<script>
+  // Check if user is logged in as admin
+  window.isAdmin = sessionStorage.getItem('adminAuth') === 'true' && !!sessionStorage.getItem('adminToken');
+  // Allow everyone to view, but only admins can edit
+</script>
+
+<!-- Navbar -->
+<div class="navbar">
+  <h3>Admin Panel</h3>
+  <div style="float: right;">
+    <span id="adminStatus" style="margin-right: 15px; color: white;"></span>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- Read-Only Notice -->
+<div id="readOnlyNotice" style="display: none; background: #fff3cd; border: 1px solid #ffc107; color: #856404; padding: 12px; margin: 10px 20px; border-radius: 5px; text-align: center;">
+  📖 <strong>View Mode:</strong> You are viewing the admin panel in read-only mode. Only administrators can approve or reject items.
+</div>
+
+<div class="filter-bar">
+  <input id="searchInput" type="text" placeholder="Search by location, phone, status, or reporter..." oninput="renderFiltered()">
+  <select id="statusFilter" onchange="renderFiltered()">
+    <option value="all">All statuses</option>
+    <option value="pending">Pending only</option>
+    <option value="approved">Approved only</option>
+    <option value="rejected">Rejected only</option>
+  </select>
+</div>
+
+<!-- Matched Table -->
+<div class="container">
+  <h3>Matched Items Awaiting Approval</h3>
+
+  <div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Lost Image</th>
+        <th>Found Image</th>
+        <th>Location</th>
+        <th>Lost Reporter</th>
+        <th>Lost Phone</th>
+        <th>Found Reporter</th>
+        <th>Found Phone</th>
+        <th>Date Found</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody id="matchBody">
+      <tr>
+        <td colspan="11">Loading...</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Unmatched Table -->
+<div class="container">
+  <h3>Unmatched Items</h3>
+
+  <div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Image</th>
+        <th>Location</th>
+        <th>Date</th>
+        <th>Reported By</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody id="unmatchedBody">
+      <tr>
+        <td colspan="9">Loading...</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Simple Modal -->
+<div id="imageModal" class="modal" onclick="closeModal()">
+  <img id="popupImage">
+</div>
+
+<script>
+function logout() {
+  if (window.isAdmin) {
+    sessionStorage.removeItem('adminAuth');
+    sessionStorage.removeItem('adminToken');
+    sessionStorage.removeItem('adminUsername');
+    alert("Logged out successfully");
+    window.location.href = 'admin_login.html';
+  } else {
+    window.location.href = 'index.html';
+  }
+}
+
+function showImage(src) {
+  if (!src) return;
+  document.getElementById("popupImage").src = src;
+  document.getElementById("imageModal").style.display = "block";
+}
+
+function closeModal() {
+  document.getElementById("imageModal").style.display = "none";
+}
+
+function sameCategoryLocation(a, b) {
+  // Match only when item names are similar and description keywords overlap
+  const aItemWords = (a.item || "").toLowerCase().split(/\s+/).filter(w => w.length > 2);
+  const bItemWords = (b.item || "").toLowerCase().split(/\s+/).filter(w => w.length > 2);
+  const itemMatch = aItemWords.length > 0 && bItemWords.length > 0 &&
+    aItemWords.some(word => bItemWords.some(bword => bword.includes(word) || word.includes(bword)));
+
+  const stopWords = ['the', 'and', 'that', 'with', 'from', 'have', 'this', 'been', 'were', 'your', 'mine'];
+  const aDescWords = (a.description || "").toLowerCase().split(/\s+/).filter(w => w.length > 3 && !stopWords.includes(w));
+  const bDescWords = (b.description || "").toLowerCase().split(/\s+/).filter(w => w.length > 3 && !stopWords.includes(w));
+  const descMatch = aDescWords.length > 0 && bDescWords.length > 0 &&
+    aDescWords.some(word => bDescWords.some(bword => bword.includes(word) || word.includes(bword)));
+
+  return itemMatch && descMatch;
+}
+
+function formatValue(value) {
+  return value || "—";
+}
+
+function getReportName(item) {
+  return item.name || item.email || item.phone || "Unknown";
+}
+
+function formatPhone(phone) {
+  if (!phone) return "—";
+  const raw = phone.toString().trim();
+  const safe = raw.replace(/[^0-9+]/g, "");
+  return `<a href="tel:${safe}">${formatValue(raw)}</a>`;
+}
+
+function statusChip(item) {
+  if (!item.status) return "<span class=\"status-chip\">PENDING</span>";
+  const status = item.status.toUpperCase();
+  return `<span class=\"status-chip\">${status}</span>`;
+}
+
+function buildImageCell(item) {
+  if (item.image) {
+    return `<img src="${item.image}" alt="Item image" onclick="showImage('${item.image}')">`;
+  }
+  return "No image";
+}
+
+function loadAdminData() {
+  fetch("http://localhost:5000/items")
+    .then(res => res.json())
+    .then(data => {
+      const lostItems = data.filter(i => i.type === "lost");
+      const foundItems = data.filter(i => i.type === "found");
+
+      const matched = [];
+      const unmatched = [];
+      const usedFoundIds = new Set();
+
+      lostItems.forEach(lost => {
+        const found = foundItems.find(foundItem =>
+          !usedFoundIds.has(foundItem._id) && sameCategoryLocation(lost, foundItem)
+        );
+
+        if (found) {
+          usedFoundIds.add(found._id);
+          matched.push({ lost, found });
+        } else {
+          unmatched.push(lost);
+        }
+      });
+
+      foundItems.forEach(found => {
+        if (!usedFoundIds.has(found._id)) {
+          unmatched.push(found);
+        }
+      });
+
+      window.allMatchedPairs = matched;
+      window.allUnmatchedItems = unmatched;
+      renderFiltered();
+    })
+    .catch(err => {
+      const matchBody = document.getElementById("matchBody");
+      const unmatchedBody = document.getElementById("unmatchedBody");
+      matchBody.innerHTML = `<tr><td colspan="11">Unable to load data</td></tr>`;
+      unmatchedBody.innerHTML = `<tr><td colspan="9">Unable to load data</td></tr>`;
+      console.error("Admin load error:", err);
+    });
+}
+
+function renderMatched(pairs) {
+  const matchBody = document.getElementById("matchBody");
+  const readOnlyNotice = document.getElementById("readOnlyNotice");
+  const adminStatus = document.getElementById("adminStatus");
+  
+  // Show/hide read-only notice
+  if (!window.isAdmin) {
+    readOnlyNotice.style.display = "block";
+    adminStatus.textContent = "📖 View Only";
+  } else {
+    readOnlyNotice.style.display = "none";
+    adminStatus.textContent = "🔐 Admin Mode";
+  }
+  
+  if (pairs.length === 0) {
+    matchBody.innerHTML = `<tr><td colspan="10">No matched items found</td></tr>`;
+    return;
+  }
+
+  function combinedStatus(pair) {
+    const lostStatus = (pair.lost.status || "pending").toLowerCase();
+    const foundStatus = (pair.found.status || "pending").toLowerCase();
+    if (lostStatus === foundStatus) return lostStatus;
+    if (lostStatus !== "pending") return lostStatus;
+    return foundStatus;
+  }
+
+  matchBody.innerHTML = pairs.map(pair => {
+    const rowStatus = combinedStatus(pair);
+    return `
+      <tr>
+        <td>${buildImageCell(pair.lost)}</td>
+        <td>${buildImageCell(pair.found)}</td>
+        <td>${formatValue(pair.lost.location)}</td>
+        <td>${getReportName(pair.lost)}</td>
+        <td>${formatPhone(pair.lost.phone)}</td>
+        <td>${getReportName(pair.found)}</td>
+        <td>${formatPhone(pair.found.phone)}</td>
+        <td>${formatValue(pair.found.date)}</td>
+        <td>${statusChip({ status: rowStatus })}</td>
+        <td>
+          ${window.isAdmin ? `<button type="button" class="action-btn action-approve" onclick="approvePair('${pair.lost._id}', '${pair.found._id}')">Approve</button>
+          <button type="button" class="action-btn action-reject" onclick="rejectPair('${pair.lost._id}', '${pair.found._id}')">Reject</button>` : '<span style="color: #999;">Read-only</span>'}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderUnmatched(items) {
+  const unmatchedBody = document.getElementById("unmatchedBody");
+  if (items.length === 0) {
+    unmatchedBody.innerHTML = `<tr><td colspan="8">No unmatched items</td></tr>`;
+    return;
+  }
+
+  unmatchedBody.innerHTML = items.map(item => {
+    return `
+      <tr>
+        <td>${item.type.toUpperCase()}</td>
+        <td>${buildImageCell(item)}</td>
+        <td>${formatValue(item.location)}</td>
+        <td>${formatValue(item.date)}</td>
+        <td>${getReportName(item)}</td>
+        <td>${formatPhone(item.phone)}</td>
+        <td>${statusChip(item)}</td>
+        <td>
+          ${window.isAdmin && item.status === 'pending' ? `<button type="button" class="action-btn action-approve" onclick="updateSingleStatus('${item._id}','approved')">Approve</button> <button type="button" class="action-btn action-reject" onclick="updateSingleStatus('${item._id}','rejected')">Reject</button>` : '<span style="color: #999;">Read-only</span>'}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function matchesFilter(text, query) {
+  return !query || text.toString().toLowerCase().includes(query);
+}
+
+function matchesStatus(status, filter) {
+  return filter === "all" || status?.toLowerCase() === filter;
+}
+
+function matchesItem(item, query, statusFilter) {
+  const text = [
+    item.name,
+    item.category,
+    item.location,
+    item.item,
+    item.phone,
+    item.email,
+    item.status,
+    item.type
+  ].filter(Boolean).join(" ").toLowerCase();
+  return matchesFilter(text, query) && matchesStatus(item.status || "pending", statusFilter);
+}
+
+function matchesPair(pair, query, statusFilter) {
+  const combined = [
+    pair.lost.name,
+    // pair.lost.category,
+    pair.lost.location,
+    pair.lost.item,
+    pair.lost.phone,
+    pair.lost.status,
+    pair.found.name,
+    // pair.found.category,
+    pair.found.location,
+    pair.found.item,
+    pair.found.phone,
+    pair.found.status
+  ].filter(Boolean).join(" ").toLowerCase();
+  const statusMatch = statusFilter === "all" || matchesStatus(pair.lost.status || "pending", statusFilter) || matchesStatus(pair.found.status || "pending", statusFilter);
+  return matchesFilter(combined, query) && statusMatch;
+}
+
+function renderFiltered() {
+  const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const statusFilter = document.getElementById("statusFilter").value;
+  const filteredMatched = (window.allMatchedPairs || []).filter(pair => matchesPair(pair, query, statusFilter));
+  const filteredUnmatched = (window.allUnmatchedItems || []).filter(item => matchesItem(item, query, statusFilter));
+  renderMatched(filteredMatched);
+  renderUnmatched(filteredUnmatched);
+}
+
+function viewPairDetails(lostId, foundId) {
+  fetch("http://localhost:5000/items")
+    .then(res => res.json())
+    .then(data => {
+      const lost = data.find(item => item._id === lostId);
+      const found = data.find(item => item._id === foundId);
+      if (!lost || !found) return alert("Details not found.");
+      alert(`Matched pair:\n\nLost: ${lost.item} by ${getReportName(lost)}\nFound: ${found.item} by ${getReportName(found)}`);
+    })
+    .catch(err => console.error(err));
+}
+
+function postStatus(ids, status) {
+  // Check admin authentication before allowing changes
+  if (!window.isAdmin) {
+    alert('Admin authentication required. Please login again.');
+    window.location.href = 'admin_login.html';
+    return;
+  }
+
+  fetch("http://localhost:5000/item-status", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ids, status })
+  })
+  .then(res => {
+    if (!res.ok) {
+      return res.text().then(text => { throw new Error(text || "Status update failed"); });
+    }
+    return res.text();
+  })
+  .then(() => {
+    loadAdminData();
+  })
+  .catch(err => {
+    console.error("Status update error:", err);
+    alert("Could not update status: " + err.message);
+  });
+}
+
+function approvePair(lostId, foundId) {
+  if (!confirm('Approve this matched pair?')) return;
+  postStatus([lostId, foundId], "approved");
+}
+
+function rejectPair(lostId, foundId) {
+  if (!confirm('Reject this matched pair?')) return;
+  postStatus([lostId, foundId], "rejected");
+}
+
+function updateSingleStatus(itemId, status) {
+  if (!confirm(`Mark this item as ${status.toUpperCase()}?`)) return;
+  postStatus([itemId], status);
+}
+
+loadAdminData();
+</script>
+
+</body>
+</html>

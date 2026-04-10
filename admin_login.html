@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Login - 2FA</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #f6efff 0%, #f0f5ff 45%, #e8f6ff 100%);
+  color: #0f172a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-container {
+  width: 380px;
+  padding: 40px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+  text-align: center;
+}
+
+h2 {
+  margin-bottom: 10px;
+  color: #0f172a;
+}
+
+.step-indicator {
+  font-size: 12px;
+  color: #999;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+  box-sizing: border-box;
+  font-size: 14px;
+}
+
+input[type="text"].code-input {
+  font-size: 18px;
+  font-weight: bold;
+  letter-spacing: 5px;
+  text-align: center;
+}
+
+button {
+  width: 100%;
+  padding: 12px;
+  background: #0d6efd;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 15px;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+button:hover {
+  background: #0b5ed7;
+}
+
+#errorMsg, #errorMsg2 {
+  color: #d43f3a;
+  margin-top: 10px;
+  min-height: 18px;
+  font-size: 14px;
+}
+
+.info-text {
+  font-size: 12px;
+  color: #666;
+  margin-top: 15px;
+}
+
+.sms-code-box {
+  background: #e8f5e9;
+  border: 2px solid #4caf50;
+  border-radius: 8px;
+  padding: 15px;
+  margin: 15px 0;
+  display: none;
+}
+
+.sms-code-box.show {
+  display: block;
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sms-code-box h4 {
+  margin: 0 0 10px 0;
+  color: #2e7d32;
+}
+
+.sms-code-display {
+  font-size: 28px;
+  font-weight: bold;
+  color: #1976d2;
+  letter-spacing: 3px;
+  font-family: monospace;
+}
+
+.sms-code-note {
+  font-size: 11px;
+  color: #666;
+  margin-top: 8px;
+}
+
+.step-content {
+  display: none;
+}
+
+.step-content.active {
+  display: block;
+}
+
+.back-btn {
+  background: #6c757d;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.back-btn:hover {
+  background: #5a6268;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 4px;
+  background: #e0e0e0;
+  border-radius: 2px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #0d6efd;
+  width: 50%;
+  transition: width 0.3s ease;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-container">
+  <h2>🔐 Admin Login</h2>
+  
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- STEP 1: Username & Password -->
+  <div class="step-content active" id="step1">
+    <div class="step-indicator">Step 1 of 2: Login Credentials</div>
+    
+    <input id="username" type="text" placeholder="Admin Username" autocomplete="username">
+    <input id="password" type="password" placeholder="Admin Password" autocomplete="current-password">
+    
+    <div id="errorMsg"></div>
+    <button type="button" onclick="verifyCredentials()">Next</button>
+    
+    <p class="info-text">✓ Username + Password</p>
+    <p class="info-text">✓ Secret PIN verification</p>
+  </div>
+
+  <!-- STEP 2: PIN Verification -->
+  <div class="step-content" id="step2">
+    <div class="step-indicator">Step 2 of 2: Admin PIN</div>
+    
+    <p style="color: #666; margin: 15px 0;">🔒 Enter the secret admin PIN to finish login.</p>
+    <p style="color: #777; margin: 10px 0; font-size: 13px;">No email is required for this step.</p>
+    
+    <input id="adminPin" type="password" placeholder="Enter admin PIN" class="code-input" maxlength="10" autocomplete="off">
+    
+    <div id="errorMsg2"></div>
+    <button type="button" onclick="verifyPin()">Login ✓</button>
+    
+    <button type="button" class="back-btn" onclick="backToStep1()">← Back</button>
+    
+    <p class="info-text">If you don’t know the PIN, contact the portal administrator.</p>
+  </div>
+</div>
+
+<script>
+const ADMIN_USERNAME = "admin";
+const ADMIN_PASSWORD = "admin123";
+const ADMIN_PIN = "123456";
+
+function verifyCredentials() {
+  const username = document.getElementById("username").value.trim();
+  const password = document.getElementById("password").value.trim();
+  const errorMsg = document.getElementById("errorMsg");
+  
+  errorMsg.innerText = "";
+  
+  if (!username || !password) {
+    errorMsg.innerText = "Please enter username and password.";
+    return;
+  }
+  
+  if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+    document.getElementById("step1").classList.remove("active");
+    document.getElementById("step2").classList.add("active");
+    document.getElementById("progressFill").style.width = "100%";
+    document.getElementById("adminPin").value = "";
+    document.getElementById("errorMsg2").innerText = "";
+    document.getElementById("adminPin").focus();
+  } else {
+    errorMsg.innerText = "Invalid username or password.";
+    document.getElementById("password").value = "";
+  }
+}
+
+function verifyPin() {
+  const enteredPin = document.getElementById("adminPin").value.trim();
+  const errorMsg2 = document.getElementById("errorMsg2");
+  
+  errorMsg2.innerText = "";
+  
+  if (!enteredPin) {
+    errorMsg2.innerText = "Please enter the admin PIN.";
+    return;
+  }
+  
+  if (enteredPin === ADMIN_PIN) {
+    const authToken = Math.random().toString(36).slice(2) + Date.now().toString(36);
+    sessionStorage.setItem('adminAuth', 'true');
+    sessionStorage.setItem('adminToken', authToken);
+    sessionStorage.setItem('adminUsername', 'admin');
+    window.location.href = 'admin.html';
+  } else {
+    errorMsg2.innerText = "Invalid PIN. Please try again.";
+    document.getElementById("adminPin").value = "";
+  }
+}
+
+function backToStep1() {
+  document.getElementById("step2").classList.remove("active");
+  document.getElementById("step1").classList.add("active");
+  document.getElementById("progressFill").style.width = "0%";
+  document.getElementById("errorMsg").innerText = "";
+  document.getElementById("username").focus();
+  document.getElementById("password").value = "";
+}
+
+// Allow Enter key to proceed
+document.addEventListener('keypress', function(event) {
+  if (event.key === 'Enter') {
+    if (document.getElementById("step1").classList.contains("active")) {
+      verifyCredentials();
+    } else if (document.getElementById("step2").classList.contains("active")) {
+      verifyPin();
+    }
+  }
+});
+</script>
+
+</body>
+</html>

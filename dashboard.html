@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #f6efff 0%, #f0f5ff 45%, #e8f6ff 100%);
+      color: #0f172a;
+    }
+
+    /* Navbar */
+    .navbar {
+      background-color: blue;
+      color: white;
+      padding: 15px;
+    }
+
+    .navbar h3 {
+      display: inline;
+    }
+
+    .logout-btn {
+      float: right;
+      background: white;
+      color: blue;
+      border: none;
+      padding: 5px 10px;
+      cursor: pointer;
+    }
+
+    /* Main box */
+    .container {
+      text-align: center;
+      margin-top: 50px;
+    }
+
+    .card {
+      background: white;
+      width: 400px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 5px;
+    }
+
+    /* Option boxes */
+    .option {
+      padding: 20px;
+      margin: 15px 0;
+      color: white;
+      cursor: pointer;
+    }
+
+    .lost {
+      background-color: blue;
+    }
+
+    .found {
+      background-color: green;
+    }
+
+    .history {
+      background-color: white;
+      color: blue;
+      border: 1px solid blue;
+    }
+
+    .stats {
+  display: flex;
+  justify-content: space-around;
+  margin: 20px 0;
+}
+
+.stat-box {
+  background: #f0f4ff;
+  padding: 10px;
+  width: 100px;
+  border-radius: 5px;
+}
+  </style>
+
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+  <h3>Lost & Found Portal</h3>
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<!-- Main -->
+<div class="container">
+
+  <div class="card">
+
+    <h2>Welcome</h2>
+    <p>Choose an action</p>
+
+    <div class="stats">
+
+  <div class="stat-box">
+    <h2 id="lostCount">0</h2>
+    <p>Lost Items</p>
+  </div>
+
+  <div class="stat-box">
+    <h2 id="foundCount">0</h2>
+    <p>Found Items</p>
+  </div>
+
+  <div class="stat-box">
+    <h2 id="matchCount">0</h2>
+    <p>Matches</p>
+  </div>
+
+</div>
+
+    <div class="option lost" onclick="goToLost()">
+  Report Lost Item
+</div>
+
+<div class="option found" onclick="goToFound()">
+  Report Found Item
+</div>
+
+<div class="option history" onclick="goToHistory()">
+  View My Reports
+</div>
+
+  </div>
+
+</div>
+
+<script>
+function goToLost() {
+  window.location.href = "lost.html";
+}
+
+function goToFound() {
+  window.location.href = "found.html";
+}
+
+function goToHistory() {
+  window.location.href = "history.html";
+}
+
+function logout() {
+  window.location.href = "login.html";
+}
+
+function updateStats(lostItems, foundItems) {
+  document.getElementById("lostCount").innerText = lostItems.length;
+  document.getElementById("foundCount").innerText = foundItems.length;
+
+  let match = 0;
+
+  lostItems.forEach(lost => {
+    foundItems.forEach(found => {
+      if (
+        lost.category.toLowerCase() === found.category.toLowerCase() &&
+        lost.location.toLowerCase() === found.location.toLowerCase()
+      ) {
+        match++;
+      }
+    });
+  });
+
+  document.getElementById("matchCount").innerText = match;
+}
+
+// CALL API
+fetch("http://localhost:5000/get-items")
+  .then(res => res.json())
+  .then(data => {
+    updateStats(data.lostItems || [], data.foundItems || []);
+  })
+  .catch(err => console.error("Dashboard load error:", err));
+</script>
+
+</body>
+</html>

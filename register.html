@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Register | Lost & Found</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #f6efff 0%, #f0f5ff 45%, #e8f6ff 100%);
+  color: #0f172a;
+}
+
+/* NAVBAR */
+.navbar {
+  background: linear-gradient(135deg,#4e73df,#3a5ccc);
+  padding:15px 40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.navbar h2 {
+  color:white;
+}
+
+.navbar a {
+  color:white;
+  text-decoration:none;
+  padding:8px 16px;
+  border-radius:6px;
+  border:1px solid rgba(255,255,255,0.4);
+  margin-left:10px;
+}
+
+.navbar .btn-white {
+  background:white;
+  color:#4e73df;
+  border:none;
+}
+
+/* CENTER FORM */
+.container {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:85vh;
+}
+
+/* CARD */
+.card {
+  background:white;
+  width:350px;
+  padding:30px;
+  border-radius:12px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.subtitle {
+  color:#777;
+  font-size:14px;
+  margin-bottom:15px;
+}
+
+/* INPUTS */
+input, select {
+  width:100%;
+  padding:10px;
+  margin:10px 0;
+  border-radius:6px;
+  border:1px solid #ccc;
+}
+
+/* PASSWORD */
+.password-box {
+  display:flex;
+}
+
+.password-box input {
+  flex:1;
+}
+
+.password-box button {
+  padding:10px;
+  border:none;
+  background:#e8ecff;
+  cursor:pointer;
+}
+
+/* BUTTON */
+.register-btn {
+  width:100%;
+  padding:12px;
+  background:#4e73df;
+  color:white;
+  border:none;
+  border-radius:8px;
+  margin-top:10px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.register-btn:hover {
+  background:#3a5ccc;
+}
+
+/* LOGIN TEXT */
+.login-text {
+  margin-top:15px;
+  font-size:14px;
+}
+
+.login-text a {
+  color:#4e73df;
+  text-decoration:none;
+  font-weight:bold;
+}
+
+#msg {
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <h2>🔍 Lost & Found</h2>
+  <div>
+    <a href="login.html">Login</a>
+    <a href="register.html" class="btn-white">Register</a>
+  </div>
+</div>
+
+<!-- FORM -->
+<div class="container">
+  <div class="card">
+
+    <h2>Create Account</h2>
+    <p class="subtitle">Register to report lost & found items</p>
+
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="email" id="email" placeholder="Email">
+    <input type="text" id="phone" placeholder="Phone Number">
+
+    <select id="role">
+      <option>Student</option>
+      <option>Teacher / Staff</option>
+    </select>
+
+    <div class="password-box">
+      <input type="password" id="password" placeholder="Password">
+      <button type="button" onclick="togglePassword()">👁</button>
+    </div>
+
+    <button type="button" class="register-btn" onclick="registerUser()">Register</button>
+
+    <p class="login-text">
+      Already have an account? <a href="login.html">Login</a>
+    </p>
+
+    <p id="msg"></p>
+
+  </div>
+</div>
+
+<script>
+function togglePassword() {
+  let pass = document.getElementById("password");
+  pass.type = pass.type === "password" ? "text" : "password";
+}
+
+function registerUser() {
+  let name = document.getElementById("name").value;
+  let email = document.getElementById("email").value;
+  let password = document.getElementById("password").value;
+
+  if (name === "" || email === "" || password === "") {
+    document.getElementById("msg").innerText = "Please fill all fields!";
+    document.getElementById("msg").style.color = "red";
+  } else {
+    document.getElementById("msg").innerText = "Registered Successfully!";
+    document.getElementById("msg").style.color = "green";
+
+    setTimeout(() => {
+      window.location.href = "login.html";
+    }, 1000);
+  }
+}
+</script>
+
+</body>
+</html>
