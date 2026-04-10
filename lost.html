@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Report Lost Item</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #f6efff 0%, #f0f5ff 45%, #e8f6ff 100%);
+  color: #0f172a;
+}
+
+.container {
+  width: 400px;
+  margin: 80px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+}
+
+h2 {
+  text-align: center;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+button {
+  width: 100%;
+  padding: 10px;
+  background: #0d6efd;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0b5ed7;
+}
+
+#errorMsg {
+  color: #d43f3a;
+  margin-bottom: 10px;
+  min-height: 18px;
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+  display: none;
+  z-index: 999;
+}
+
+.toast.success { background: #198754; }
+.toast.error { background: #dc3545; }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Report Lost Item</h2>
+
+  <input id="name" placeholder="Your Name">
+  <input id="item" placeholder="Item Name">
+  <input id="location" placeholder="Lost Location">
+  <input id="phone" placeholder="Phone Number (visible to admin)">
+  <p style="font-size:12px; color:#555; margin: 0 0 10px;">This phone number is visible to the admin for contact.</p>
+  <input id="image" placeholder="Image URL (optional)">
+  <textarea id="description" placeholder="Description"></textarea>
+  <input id="reward" placeholder="Reward (optional)">
+
+  <div id="errorMsg"></div>
+  <button type="button" onclick="submitLost()">Submit</button>
+  <div id="toast" class="toast"></div>
+</div>
+
+<script>
+function showToast(message, type = "success") {
+  const toast = document.getElementById("toast");
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  toast.style.display = "block";
+  setTimeout(() => {
+    toast.style.display = "none";
+  }, 2500);
+}
+
+function submitLost() {
+  const name = document.getElementById("name").value.trim();
+  const item = document.getElementById("item").value.trim();
+  const location = document.getElementById("location").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const image = document.getElementById("image").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const reward = Number(document.getElementById("reward").value) || 0;
+
+  const errorMsg = document.getElementById("errorMsg");
+  errorMsg.innerText = "";
+
+  if (!name || !item || !location || !phone) {
+    errorMsg.innerText = "Please fill out all required fields.";
+    return;
+  }
+
+  const data = {
+    type: "lost",
+    name,
+    item,
+    description,
+    location,
+    phone,
+    image,
+    reward,
+    status: "pending",
+    date: new Date().toLocaleDateString()
+  };
+
+  fetch("http://localhost:5000/add-item", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify(data)
+  })
+  .then(res => {
+    if (!res.ok) {
+      return res.text().then(text => { throw new Error(text || "Server not responding"); });
+    }
+    return res.text();
+  })
+  .then(result => {
+    showToast("Lost item reported successfully!", "success");
+    document.querySelectorAll("input, textarea").forEach(i => i.value = "");
+    setTimeout(() => window.location.href = "history.html", 1100);
+  })
+  .catch(err => {
+    console.error("Error:", err);
+    showToast("Error: " + err.message, "error");
+  });
+}
+</script>
+
+</body>
+</html>

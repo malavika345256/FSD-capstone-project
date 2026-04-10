@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lost & Found Portal</title>
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #f6efff 0%, #f0f5ff 45%, #e8f6ff 100%);
+  color: #0f172a;
+}
+
+/* NAVBAR */
+.navbar {
+  background: linear-gradient(135deg,#4e73df,#3a5ccc);
+  padding:15px 40px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+.navbar h2 { color:white; }
+
+.navbar a,
+.navbar button {
+  color:white;
+  text-decoration:none;
+  padding:8px 16px;
+  border-radius:6px;
+  border:1px solid rgba(255,255,255,0.4);
+  margin-left:10px;
+  background:transparent;
+  cursor:pointer;
+  font-size:1rem;
+}
+
+.navbar button {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.navbar .btn-white {
+  background:white;
+  color:#4e73df;
+  border:none;
+}
+
+/* HERO */
+.hero {
+  background: linear-gradient(135deg,#4e73df,#3a5ccc);
+  color:white;
+  text-align:center;
+  padding:100px 20px;
+}
+
+.hero h1 {
+  font-size:2.8rem;
+  margin-bottom:15px;
+}
+
+.hero p {
+  max-width:500px;
+  margin:auto;
+  margin-bottom:30px;
+}
+
+.hero-btns a {
+  padding:12px 30px;
+  border-radius:8px;
+  text-decoration:none;
+  margin:10px;
+  font-weight:bold;
+}
+
+.btn-light {
+  background:white;
+  color:#4e73df;
+}
+
+.btn-outline {
+  border:2px solid white;
+  color:white;
+}
+
+/* CARDS */
+.section {
+  text-align:center;
+  padding:60px 20px;
+}
+
+.cards {
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  flex-wrap:wrap;
+  margin-top:30px;
+}
+
+.card {
+  background:white;
+  width:220px;
+  padding:30px;
+  border-radius:12px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.1);
+  text-decoration:none;
+  color:black;
+}
+
+.card:hover { transform:translateY(-5px); }
+
+.card h3 { margin-top:10px; }
+
+/* STEPS */
+.steps {
+  display:flex;
+  justify-content:center;
+  gap:40px;
+  margin-top:40px;
+  flex-wrap:wrap;
+}
+
+.step { width:200px; }
+
+.circle {
+  width:50px;
+  height:50px;
+  background:#4e73df;
+  color:white;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  margin:auto;
+  margin-bottom:10px;
+}
+
+/* FOOTER */
+footer {
+  background:#1a1a2e;
+  color:#aaa;
+  text-align:center;
+  padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <h2>🔍 Lost & Found</h2>
+  <div style="position:relative;">
+    <a href="admin_access.html" class="btn-white">🔐 Admin Panel</a>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>Lost Something?<br>We'll Help You Find It.</h1>
+  <p>A simple portal for students and staff to report lost items and get them back.</p>
+
+  <div class="hero-btns">
+    <a href="register.html" class="btn-light">👤 Register</a>
+    <a href="login.html" class="btn-outline">🔐 Login</a>
+  </div>
+</div>
+
+<!-- CARDS -->
+<div class="section">
+  <h2>What do you want to do?</h2>
+  <p>Choose an action to get started</p>
+
+  <div class="cards">
+    <a href="lost.html" class="card">
+      😟
+      <h3>Report Lost</h3>
+      <p>Submit lost item details</p>
+    </a>
+
+    <a href="found.html" class="card">
+      🎒
+      <h3>Report Found</h3>
+      <p>Help return items</p>
+    </a>
+
+    <a href="history.html" class="card">
+      📋
+      <h3>My Reports</h3>
+      <p>Track your reports</p>
+    </a>
+
+    <a href="admin.html" class="card">
+      🧾
+      <h3>Admin Panel</h3>
+      <p>View all lost and found posts</p>
+    </a>
+  </div>
+</div>
+
+<!-- STEPS -->
+<div class="section">
+  <h2>How It Works</h2>
+  <p>Simple steps to recover your lost item</p>
+
+  <div class="steps">
+    <div class="step">
+      <div class="circle">1</div>
+      <h4>Open Admin Panel</h4>
+      <p>View reports instantly</p>
+    </div>
+
+    <div class="step">
+      <div class="circle">2</div>
+      <h4>Submit Report</h4>
+      <p>Fill item details</p>
+    </div>
+
+    <div class="step">
+      <div class="circle">3</div>
+      <h4>System Matches</h4>
+      <p>Auto matching</p>
+    </div>
+
+    <div class="step">
+      <div class="circle">4</div>
+      <h4>Get Notified</h4>
+      <p>Receive updates</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © 2026 Lost & Found Portal
+</footer>
+
+</body>
+</html>

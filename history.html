@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>My Reports</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #f6efff 0%, #f0f5ff 45%, #e8f6ff 100%);
+  padding: 20px;
+  color: #0f172a;
+}
+
+h2 {
+  margin: 0;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #0d6efd;
+  color: white;
+  border: none;
+  text-decoration: none;
+  font-weight: 700;
+  box-shadow: 0 12px 25px rgba(13, 110, 253, 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.home-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 30px rgba(13, 110, 253, 0.24);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 30px;
+}
+
+th, td {
+  padding: 12px;
+  text-align: center;
+  border-bottom: 1px solid #ccc;
+}
+
+th {
+  background: #343a40;
+  color: white;
+}
+
+.match {
+  background-color: #d4edda;
+}
+
+button {
+  padding: 6px 12px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.view-btn {
+  background: blue;
+  color: white;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.badge-submitted {
+  background: #6c757d;
+  color: white;
+}
+
+.history-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 10px 0 20px;
+  align-items: center;
+}
+
+.history-controls input,
+.history-controls select {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  flex: 1;
+  min-width: 220px;
+  font-size: 0.95rem;
+}
+
+table tbody tr:hover {
+  background: rgba(52, 58, 64, 0.08);
+}
+
+.badge-ongoing {
+  background: #ffc107;
+  color: #212529;
+}
+
+.badge-match {
+  background: #28a745;
+  color: white;
+}
+
+.badge-rejected {
+  background: #dc3545;
+  color: white;
+}
+
+.call-btn {
+  background: green;
+  color: white;
+}
+
+/* Details Modal */
+.details-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.details-modal.show {
+  display: flex;
+}
+
+.details-modal-content {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+}
+
+.details-section {
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e9ecef;
+  padding-bottom: 15px;
+}
+
+.details-section:last-of-type {
+  border-bottom: none;
+}
+
+.details-section h3 {
+  margin: 0 0 10px 0;
+  color: #212529;
+  font-size: 0.95rem;
+}
+
+.detail-line {
+  display: flex;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.detail-line strong {
+  margin-right: 8px;
+  color: #212529;
+  min-width: 90px;
+}
+
+.detail-phone-link {
+  color: #0d6efd;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.details-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  justify-content: center;
+}
+
+.details-actions button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.action-btn-call {
+  background: #28a745;
+  color: white;
+}
+
+.action-btn-contact {
+  background: #0d6efd;
+  color: white;
+}
+
+.action-btn-close {
+  background: #6c757d;
+  color: white;
+}
+
+/* Details Modal */
+.details-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.details-modal.show {
+  display: flex;
+}
+
+.details-modal-content {
+  background: white;
+  border-radius: 10px;
+  padding: 20px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+  box-shadow: 0 5px 30px rgba(0, 0, 0, 0.3);
+}
+
+.details-section {
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e9ecef;
+  padding-bottom: 15px;
+}
+
+.details-section:last-of-type {
+  border-bottom: none;
+}
+
+.details-section h3 {
+  margin: 0 0 10px 0;
+  color: #212529;
+  font-size: 0.95rem;
+}
+
+.detail-line {
+  display: flex;
+  align-items: center;
+  margin: 8px 0;
+  font-size: 0.9rem;
+  color: #555;
+}
+
+.detail-line strong {
+  margin-right: 8px;
+  color: #212529;
+  min-width: 90px;
+}
+
+.detail-phone-link {
+  color: #0d6efd;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-top: 8px;
+}
+
+.details-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  justify-content: center;
+}
+
+.details-actions button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.action-btn-call {
+  background: #28a745;
+  color: white;
+}
+
+.action-btn-contact {
+  background: #0d6efd;
+  color: white;
+}
+
+.action-btn-close {
+  background: #6c757d;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Details Modal -->
+<div id="detailsModal" class="details-modal" onclick="closeDetailsModal()">
+  <div class="details-modal-content" onclick="event.stopPropagation()">
+    <div id="detailsBody"></div>
+  </div>
+</div>
+
+<div class="page-header">
+  <h2>Lost Items You Reported</h2>
+  <a href="index.html" class="home-btn">Home Page</a>
+</div>
+<div class="history-controls">
+  <input id="searchInput" type="search" placeholder="Search by item, location, or name...">
+</div>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Location</th>
+<th>Date</th>
+<th>Reward</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="lostTable"></tbody>
+</table>
+
+<h2>Found Items You Reported</h2>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Location</th>
+<th>Date</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody id="foundTable"></tbody>
+</table>
+
+<script>
+
+const searchInput = document.getElementById("searchInput");
+let lostItems = [];
+let foundItems = [];
+
+function getStatus(item, match) {
+  if (match) return "MATCH FOUND";
+  if (item.status) return item.status.toUpperCase();
+  if (item.reward && Number(item.reward) > 0) return "ONGOING";
+  return "SUBMITTED";
+}
+
+function statusClass(status) {
+  switch (status.toUpperCase()) {
+    case "MATCH FOUND": return "badge badge-match";
+    case "ONGOING": return "badge badge-ongoing";
+    case "APPROVED": return "badge badge-match";
+    case "REJECTED": return "badge badge-rejected";
+    default: return "badge badge-submitted";
+  }
+}
+
+function formatValue(value) {
+  return value !== undefined && value !== null && value !== "" ? value : "0";
+}
+
+function matchesFilter(item) {
+  const filterText = searchInput.value.trim().toLowerCase();
+  const text = `${item.item || ""} ${item.location || ""} ${item.name || ""}`.toLowerCase();
+  return !filterText || text.includes(filterText);
+}
+
+function renderTables() {
+  renderTable(lostItems, foundItems, "lostTable", true);
+  renderTable(foundItems, lostItems, "foundTable", false);
+}
+
+function itemsMatch(item1, item2) {
+  // Smart matching: item name words + description keywords
+  const item1Words = (item1.item || "").toLowerCase().split(/\s+/).filter(w => w.length > 2);
+  const item2Words = (item2.item || "").toLowerCase().split(/\s+/).filter(w => w.length > 2);
+  
+  const itemMatch = item1Words.some(word => item2Words.some(w => w.includes(word)));
+  
+  const desc1Words = (item1.description || "").toLowerCase().split(/\s+/).filter(w => w.length > 3);
+  const desc2Words = (item2.description || "").toLowerCase().split(/\s+/).filter(w => w.length > 3);
+  const stopWords = ['the', 'and', 'that', 'with', 'from', 'have', 'this', 'been', 'were'];
+  
+  const desc1Filtered = desc1Words.filter(w => !stopWords.includes(w));
+  const desc2Filtered = desc2Words.filter(w => !stopWords.includes(w));
+  
+  const descMatch = desc1Filtered.length > 0 && desc1Filtered.some(word => desc2Filtered.includes(word));
+  
+  return itemMatch && descMatch;
+}
+
+function renderTable(items, oppositeItems, tableId, isLost) {
+  const table = document.getElementById(tableId);
+  const rows = items.map(item => {
+    const match = oppositeItems.find(other => itemsMatch(item, other));
+    return { item, match };
+  }).filter(entry => matchesFilter(entry.item));
+
+  if (rows.length === 0) {
+    const colspan = isLost ? 6 : 5;
+    table.innerHTML = `<tr><td colspan="${colspan}">No reports found</td></tr>`;
+    return;
+  }
+
+  table.innerHTML = rows.map(({ item, match }) => {
+    const status = getStatus(item, match);
+    const badgeClass = statusClass(status);
+    return `
+      <tr${match ? " class='match'" : ""}>
+        <td>${item.item}</td>
+        <td>${item.location}</td>
+        <td>${item.date}</td>
+        ${isLost ? `<td>${formatValue(item.reward)}</td>` : ``}
+        <td><span class="${badgeClass}">${status}</span></td>
+        <td><button onclick="viewDetails(${JSON.stringify(item).replace(/"/g, '&quot;')}${match ? `, ${JSON.stringify(match).replace(/"/g, '&quot;')}` : ''})" style="padding: 5px 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer;">View Details</button></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+fetch("http://localhost:5000/items")
+.then(res => res.json())
+.then(data => {
+
+  lostItems = data.filter(i => i.type === "lost");
+  foundItems = data.filter(i => i.type === "found");
+  renderTables();
+})
+.catch(err => console.log(err));
+
+searchInput.addEventListener("input", renderTables);
+statusFilter.addEventListener("change", renderTables);
+
+// 🔍 VIEW DETAILS (Modal Version)
+function viewDetails(item, match = null) {
+  const modal = document.getElementById('detailsModal');
+  const body = document.getElementById('detailsBody');
+  const status = getStatus(item, match);
+  const statusBadgeClass = statusClass(status);
+  
+  let html = `
+    <div class="details-section">
+      <h3>📋 Report Details</h3>
+      <div class="detail-line"><strong>👤 Name:</strong> ${item.name || '—'}</div>
+      <div class="detail-line"><strong>📦 Item:</strong> ${item.item || '—'}</div>
+      <div class="detail-line"><strong>📞 Phone:</strong> <a href="tel:${item.phone}" class="detail-phone-link">${item.phone || '—'}</a></div>
+      <div class="detail-line"><strong>📝 Description:</strong> ${item.description || '—'}</div>
+      <div class="detail-line"><strong>📍 Location:</strong> ${item.location || '—'}</div>
+      ${item.reward ? `<div class="detail-line"><strong>💰 Reward:</strong> ${item.reward}</div>` : ''}
+      <div class="status-badge ${statusBadgeClass}">${status}</div>
+    </div>
+  `;
+  
+  if (match) {
+    html += `
+      <div class="details-section">
+        <h3>✅ Matched Report</h3>
+        <div class="detail-line"><strong>👤 Name:</strong> ${match.name || '—'}</div>
+        <div class="detail-line"><strong>📦 Item:</strong> ${match.item || '—'}</div>
+        <div class="detail-line"><strong>📞 Phone:</strong> <a href="tel:${match.phone}" class="detail-phone-link">${match.phone || '—'}</a></div>
+        <div class="detail-line"><strong>📝 Description:</strong> ${match.description || '—'}</div>
+        <div class="detail-line"><strong>📍 Location:</strong> ${match.location || '—'}</div>
+        ${match.reward ? `<div class="detail-line"><strong>💰 Reward:</strong> ${match.reward}</div>` : ''}
+      </div>
+      <div class="details-actions">
+        <button class="action-btn-contact" onclick="callUser('${match.phone}')">📞 Call</button>
+        <button class="action-btn-contact" onclick="viewContactInfo('${match.name}', '${match.phone}')">👁️ View Contact</button>
+      </div>
+    `;
+  } else {
+    html += `<div class="details-section" style="text-align: center; color: #999; padding: 20px;">No matched report yet</div>`;
+  }
+  
+  html += `
+    <div class="details-actions" style="margin-top: 30px;">
+      <button class="action-btn-close" onclick="closeDetailsModal()">OK</button>
+    </div>
+  `;
+  
+  body.innerHTML = html;
+  modal.classList.add('show');
+}
+
+function closeDetailsModal() {
+  document.getElementById('detailsModal').classList.remove('show');
+}
+
+function viewContactInfo(name, phone) {
+  alert(`📱 Contact Information\n\nName: ${name}\nPhone: ${phone}`);
+}
+
+// 📞 CALL FUNCTION
+function callUser(phone){
+  window.location.href = "tel:" + phone;
+}
+
+</script>
+
+</body>
+</html>
